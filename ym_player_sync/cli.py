@@ -14,7 +14,7 @@ from .limits import apply_limits
 from .models import DesiredTrack
 from .naming import queue_width, render_filename
 from .progress import LiveLine
-from .sources import SourceError, detect_source, get_source
+from .sources import SourceError, SubstitutedTrackError, detect_source, get_source
 from .sync import sync_cache, sync_player
 from .tags import Tagger
 
@@ -135,6 +135,18 @@ def cmd_download(config, dry_run: bool) -> int:
                 break
             except ValueError:
                 raise
+            except SubstitutedTrackError as e:
+                # Account-wide, so every other track would get the same clip.
+                # Stop before the cache is mirrored: going on would replace
+                # or prune music that is already there.
+                vlive.close()
+                print(f"Error: {e}.")
+                print(
+                    "       Nothing was downloaded and the cache was not changed. "
+                    "Renew Plus on this account (or use a token from an account "
+                    "that has it), then re-run download."
+                )
+                return 1
             except SourceError as e:
                 last_error = e
                 # Only fall back on access/availability errors; other
@@ -171,6 +183,8 @@ def cmd_download(config, dry_run: bool) -> int:
             f"this account ({source.account_login()}) or use a token from an "
             "account that has it, then re-run download."
         )
+        # An empty queue would prune the whole cache.
+        return 1
     kept = apply_limits(
         candidates,
         [c.estimated_bytes for c in candidates],

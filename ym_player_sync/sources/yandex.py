@@ -25,7 +25,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from ..models import PlaylistInfo, Track, Variant
-from . import AuthError, SourceError
+from . import AuthError, SourceError, SubstitutedTrackError
 
 API_BASES = (
     "https://api.music.yandex.net",
@@ -369,6 +369,16 @@ class YandexSource:
                 ) from e
             raise
         info = result.get("downloadInfo", result) if isinstance(result, dict) else {}
+        served_id = info.get("trackId")
+        if served_id is not None and str(served_id) != track_id:
+            # Without an active Plus the API answers 200 with one and the
+            # same promo clip for every track instead of refusing. (A
+            # re-released track keeps trackId and only changes realId.)
+            raise SubstitutedTrackError(
+                f"Yandex offered another recording (track {served_id}) instead "
+                f"of {track.name} — it does this with a promo clip when the "
+                "account has no active Yandex Plus"
+            )
         codec = info.get("codec", "mp3")
         try:
             extension = CONTAINER_EXTENSIONS[codec]

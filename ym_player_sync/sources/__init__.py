@@ -19,6 +19,10 @@ class SourceError(Exception):
     """Base error for source failures."""
 
 
+class SubstitutedTrackError(SourceError):
+    """The service offered a different recording than the one requested."""
+
+
 class AuthError(SourceError):
     """Bad/expired credentials."""
 

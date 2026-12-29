@@ -2,6 +2,7 @@ import shutil
 from pathlib import Path
 
 import mutagen
+import pytest
 
 from ym_player_sync.limits import apply_limits
 from ym_player_sync.models import DesiredTrack, Track, Variant
@@ -662,3 +663,14 @@ def test_sync_cache_does_not_tag_files_the_cap_dropped(tmp_path, audio_templates
     # only the file that stayed got its tags; the pruned one was left alone
     assert counts.tagged == 1 and counts.tag_failed == 0
     assert _tags(cache / items[0].filename)["title"] == ["Song 1"]
+
+
+def test_sync_player_refuses_an_empty_cache(tmp_path):
+    cache, player = tmp_path / "music", tmp_path / "player"
+    cache.mkdir()
+    player.mkdir()
+    song = player / "001-Song - Artist.flac"
+    song.write_bytes(b"real music")
+    with pytest.raises(FileNotFoundError, match="no music in the cache"):
+        sync_player(cache, player)
+    assert song.read_bytes() == b"real music"

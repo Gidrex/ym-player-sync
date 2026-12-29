@@ -34,8 +34,9 @@ aside), so the two paths are identical on disk.
 ## Requirements
 
 - Python 3.11+ (or Nix), a Yandex Music account, and an OAuth token for it.
-- `lossless` needs an active Plus/Premium subscription: without it the API refuses
-  file downloads on every tier (the CLI says so by name).
+- Downloads need an active Plus/Premium subscription, on every tier: without it the
+  API refuses them or answers every track with the same promo clip. `download`
+  detects both, says so, and stops without touching the cache.
 - ffmpeg comes bundled via `imageio-ffmpeg`; a system `ffmpeg` on `PATH` is used if
   present.
 
@@ -221,7 +222,7 @@ nix/
 
 ## Notes
 
-- Tests: `uv run pytest` (150 tests, network-free). `nix flake check` builds the
+- Tests: `uv run pytest` (157 tests, network-free). `nix flake check` builds the
   package, runs the same suite in the sandbox, smoke-tests the CLI (including
   `init` writing a config), and evaluates the Home Manager module with sample
   settings, asserting the `config.yaml` it generates; CI runs both on every push.

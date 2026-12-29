@@ -205,6 +205,10 @@ def sync_cache(
             # cheap renames — the bytes must be re-downloaded/converted.
             and Path(prev.get("filename") or "").suffix == Path(d.filename).suffix
         )
+        if prev and not same_quality:
+            # Known to hold another encoding: matching it by name below would
+            # keep the old audio while recording it as the new variant.
+            protected = protected | {prev.get("filename")}
         if prev and prev.get("filename") == d.filename and dest.is_file() and same_quality:
             size = _file_size(dest, d.estimated_bytes)
             if _over_budget(size):

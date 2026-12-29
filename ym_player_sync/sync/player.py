@@ -26,6 +26,12 @@ def sync_player(output_dir: Path, player_dir: Path, dry_run: bool = False) -> Sy
         for f in output_dir.iterdir()
         if f.is_file() and f.suffix.lower() in AUDIO_EXTENSIONS
     }
+    if not wanted:
+        # Mirroring an empty cache would delete everything on the player.
+        raise FileNotFoundError(
+            f"no music in the cache: {output_dir} — run `download` first "
+            "(the player was not changed)"
+        )
     live = LiveLine()
     for f in sorted(player_dir.iterdir()):
         if (
